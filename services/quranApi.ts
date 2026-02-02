@@ -63,7 +63,7 @@ export interface VersesResponse {
 export const fetchSurahs = async (): Promise<Surah[]> => {
     try {
         // Check cache first
-        const cached = storage.getString('surahs');
+        const cached = await storage.getString('surahs');
         if (cached) {
             return JSON.parse(cached);
         }
@@ -73,7 +73,7 @@ export const fetchSurahs = async (): Promise<Surah[]> => {
         const surahs = response.data.chapters;
 
         // Cache the result
-        storage.set('surahs', JSON.stringify(surahs));
+        await storage.set('surahs', JSON.stringify(surahs));
 
         return surahs;
     } catch (error) {
@@ -93,7 +93,7 @@ export const fetchVerses = async (
 ): Promise<VersesResponse> => {
     try {
         const cacheKey = `verses_v4_${surahId}_${page}`;
-        const cached = storage.getString(cacheKey);
+        const cached = await storage.getString(cacheKey);
 
         if (cached) {
             return JSON.parse(cached);
@@ -105,16 +105,16 @@ export const fetchVerses = async (
                 params: {
                     language: 'en',
                     words: false,
-                    translations: 20, // Saheeh International (correct ID)
+                    translations: '20,131', // Saheeh International (20) and Dr. Mustafa Khattab (131)
                     page,
-                    per_page: 20,
-                    fields: 'text_uthmani', // Request Arabic text
+                    per_page: 50, // Increased page size to avoid "empty" feeling on pagination
+                    fields: 'text_uthmani,text_uthmani_simple,text_imlaei', // Request multiple Arabic variants
                 },
             }
         );
 
         const data = response.data;
-        storage.set(cacheKey, JSON.stringify(data));
+        await storage.set(cacheKey, JSON.stringify(data));
 
         return data;
     } catch (error) {

@@ -1,96 +1,135 @@
-import SearchModal from '@/components/SearchModal';
 import { fetchSurahs, Surah } from '@/services/quranApi';
 import { useQuranStore } from '@/store/useQuranStore';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Text, TextInput, TouchableOpacity, View } from 'react-native';
+
+// Import the same images to ensure "repeat" consistency
+const surahImages = [
+    require('../../assets/images/pexels-earth-photart-2149767641-35315918.jpg'),
+    require('../../assets/images/pexels-ftmglgkhn-34179320.jpg'),
+    require('../../assets/images/pexels-gr-stocks-1716147-8522576.jpg'),
+    require('../../assets/images/pexels-haydan-as-soendawy-730525-2895295.jpg'),
+    require('../../assets/images/pexels-yasirgurbuz-12593672.jpg'),
+    require('../../assets/images/pexels-ovais-ibn-farooq-454781010-20875997.jpg'),
+    require('../../assets/images/pexels-pixabay-460680.jpg'),
+    require('../../assets/images/pexels-rdne-7249185.jpg'),
+    require('../../assets/images/pexels-rubaitulazad-16150272.jpg'),
+    require('../../assets/images/pexels-manpritkalsi-1537086.jpg'),
+];
 
 export default function QuranScreen() {
-    const [loading, setLoading] = useState(true);
-    const [searchVisible, setSearchVisible] = useState(false);
     const { surahs, setSurahs } = useQuranStore();
+    const [loading, setLoading] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {
-        loadSurahs();
+        const loadData = async () => {
+            if (surahs.length === 0) {
+                setLoading(true);
+                try {
+                    const data = await fetchSurahs();
+                    setSurahs(data);
+                } catch (error) {
+                    console.error("Failed to fetch surahs", error);
+                } finally {
+                    setLoading(false);
+                }
+            }
+        };
+        loadData();
     }, []);
 
-    const loadSurahs = async () => {
-        try {
-            setLoading(true);
-            const data = await fetchSurahs();
-            setSurahs(data);
-        } catch (error) {
-            console.error('Failed to load surahs:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const filteredSurahs = surahs.filter((surah: Surah) =>
+        surah.name_simple.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        surah.name_arabic.includes(searchQuery)
+    );
 
-    const renderSurah = ({ item }: { item: Surah }) => (
+    const renderSurahItem = ({ item, index }: { item: Surah, index: number }) => (
         <TouchableOpacity
-            className="flex-row items-center justify-between p-5 mb-4 mx-6 rounded-3xl bg-[#1E293B] border border-white/5 active:bg-[#334155]"
+            activeOpacity={0.9}
+            className="flex-1 m-1.5 aspect-square rounded-2xl overflow-hidden bg-[#1E293B] shadow-lg shadow-black/50 border border-white/5"
             onPress={() => router.push(`/surah/${item.id}`)}
         >
-            <View className="flex-row items-center flex-1 gap-4">
-                {/* Number Badge */}
-                <View className="w-10 h-10 items-center justify-center bg-[#0F172A] rounded-full border border-white/10">
-                    <Text className="text-amber-500 font-bold">{item.id}</Text>
+            {/* Background Image */}
+            <Image
+                source={surahImages[index % surahImages.length]}
+                className="absolute inset-0 w-full h-full opacity-40"
+                resizeMode="cover"
+            />
+
+            {/* Dark Gradient */}
+            <LinearGradient
+                colors={['rgba(15, 23, 42, 0.2)', 'rgba(15, 23, 42, 0.85)']}
+                className="absolute inset-0"
+            />
+
+            <View className="flex-1 p-3 justify-between">
+                {/* Top: Number Badge */}
+                <View className="flex-row justify-between items-start">
+                    <View className="w-7 h-7 rounded-lg bg-amber-500/20 items-center justify-center border border-amber-500/30">
+                        <Text className="text-amber-500 font-bold text-xs">{item.id}</Text>
+                    </View>
+                    <View className="w-6 h-6 rounded-full bg-white/10 items-center justify-center">
+                        <FontAwesome name="angle-right" size={12} color="white" />
+                    </View>
                 </View>
 
-                <View className="flex-1">
-                    <Text className="text-lg font-bold text-white mb-0.5">
+                {/* Bottom: Text Content */}
+                <View className="items-start">
+                    <Text className="text-white text-2xl mb-1" style={{ fontFamily: 'Amiri' }}>
+                        {item.name_arabic}
+                    </Text>
+                    <Text className="text-white text-sm font-bold" numberOfLines={1}>
                         {item.name_simple}
                     </Text>
-                    <Text className="text-xs font-medium text-gray-400 uppercase tracking-widest">
-                        {item.translated_name.name} • {item.verses_count} Verses
+                    <Text className="text-amber-500/80 text-[10px] font-semibold uppercase tracking-wide" numberOfLines={1}>
+                        {item.translated_name.name}
                     </Text>
                 </View>
-            </View>
-
-            <View className="items-end">
-                <Text className="text-2xl text-amber-500 font-arabic" style={{ fontFamily: 'System' }}>
-                    {item.name_arabic}
-                </Text>
             </View>
         </TouchableOpacity>
     );
 
-    if (loading) {
+    if (loading && surahs.length === 0) {
         return (
             <View className="flex-1 items-center justify-center bg-[#0F172A]">
                 <ActivityIndicator size="large" color="#F59E0B" />
-                <Text className="mt-4 text-gray-400 font-medium">Loading Surahs...</Text>
             </View>
         );
     }
 
     return (
         <View className="flex-1 bg-[#0F172A]">
-            {/* Search Button Area */}
-            <View className="px-6 py-6 border-b border-white/5">
-                <TouchableOpacity
-                    onPress={() => setSearchVisible(true)}
-                    className="flex-row items-center bg-[#1E293B] rounded-[20px] px-5 py-4 border border-white/10"
-                >
-                    <FontAwesome name="search" size={18} color="#F59E0B" />
-                    <Text className="ml-4 text-gray-400 text-base font-medium flex-1">
-                        Search Surah, Verse (1.5)...
-                    </Text>
-                </TouchableOpacity>
+            <View className="px-6 pt-6 pb-2">
+                <Text className="text-2xl font-bold text-white mb-1">Holy Quran</Text>
+                <Text className="text-gray-400 text-xs font-medium mb-5">Read and listen to the words of Allah</Text>
+
+                {/* Search Bar */}
+                <View className="flex-row items-center bg-[#1E293B] rounded-[20px] px-5 py-2.5 mb-3 border border-white/10">
+                    <FontAwesome name="search" size={14} color="#F59E0B" />
+                    <TextInput
+                        className="flex-1 ml-3 text-white text-sm font-medium"
+                        placeholder="Search Surah..."
+                        placeholderTextColor="#64748B"
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                    />
+                </View>
             </View>
 
             <FlatList
-                data={surahs}
-                renderItem={renderSurah}
+                data={filteredSurahs}
+                renderItem={renderSurahItem}
                 keyExtractor={(item) => item.id.toString()}
-                contentContainerStyle={{ paddingVertical: 24 }}
+                numColumns={2}
+                columnWrapperStyle={{ paddingHorizontal: 8 }}
+                contentContainerStyle={{ paddingBottom: 120, paddingTop: 8 }}
                 showsVerticalScrollIndicator={false}
-            />
-
-            <SearchModal
-                visible={searchVisible}
-                onClose={() => setSearchVisible(false)}
+                initialNumToRender={12}
+                maxToRenderPerBatch={12}
             />
         </View>
     );
