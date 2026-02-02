@@ -2,14 +2,14 @@
   "expo": {
     "name": "NUR-QURAN",
     "slug": "quran",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
-    "icon": "./assets/images/nur_quran_logo.jpg",
+    "icon": "./assets/images/nur_quran_logo.png",
     "scheme": "quran",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/nur_quran_logo.jpg",
+      "image": "./assets/images/nur_quran_logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#0F172A"
     },
@@ -24,7 +24,7 @@
       "versionCode": 1,
       "softwareKeyboardLayoutMode": "pan",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/nur_quran_logo.jpg",
+        "foregroundImage": "./assets/images/nur_quran_logo.png",
         "backgroundColor": "#0F172A"
       },
       "permissions": [
